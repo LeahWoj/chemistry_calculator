@@ -10,10 +10,10 @@ def introduction():
 
 def validate_pH(raw_pH: str) -> float:  
     try: #intake user's pH value from the get_desired_pH() function
-        pH_value = float(raw_pH) #convert into float even if user inputted an integer
+        pH_value = float(raw_pH) #convert to float 
     except ValueError: #fail case: user entered a string
         raise ValueError("Please enter a numeric value!") 
-    if not 0 <= pH_value <= 14: #fail case: user entered a value outside valid pH range
+    if not 0 <= pH_value <= 14: #fail case: pH scale only goes from 0 to 14
         raise ValueError("Please enter a pH between 0 and 14!")
     return pH_value #return pH value if valid, if not, send back to "try:"
 
@@ -23,7 +23,7 @@ def validate_pKa(raw_pKa: str) -> float:
         pKa_value = float(raw_pKa)
     except ValueError: #fail case: user entered a string
         raise ValueError("Please enter a numeric value!")
-    if pKa_value < 0: #fail case: user entered a negative pKa
+    if pKa_value < 0: #fail case: user entered (-) pKa which requires different calculations 
         raise ValueError("A negative pKa for a conjugate acid-base pair " 
             "requires a non-aqueous solvent. The Henderson-Hasselbalch equation " 
             "is altered in this case, and out of the scope of this calculator."
@@ -33,16 +33,16 @@ def validate_pKa(raw_pKa: str) -> float:
 def validate_number(raw_number: str, name: str = "Value") -> float:
     """Convert text to a finite number greater than 0, or raise ValueError."""
     try: #intake user's number from following functions: vol, molarity, and mass
-        number = float(raw_number) #convert into float even if user inputted an integer
+        number = float(raw_number) #convert into float
     except ValueError: #fail case: user entered a string
         raise ValueError(f"{name} must be a number!") #tell user to enter a number
-    if not 0 < number < float("inf"): #fail case: user entered a value less than or equal to 0
-        raise ValueError(f"{name} must be greater than 0!") #tell user to enter a positive number
+    if not 0 < number < float("inf"): #volumes, molarities, masses cannot be (-) or 0
+        raise ValueError(f"{name} must be greater than 0!") #tell user to enter a (+) number
     return number #return number if valid, if not, send back to "try:"
 
 def validate_text(text:str) -> str:
     """Validates that the input text is not empty."""
-    if not text.strip(): #remove spaces from ends of the text
+    if not text.strip(): #normalize text
         raise ValueError("Please enter your answer") #fail case: user entered an empty string
     return text.strip() #return text if valid 
 
@@ -81,7 +81,7 @@ def get_base_molar_mass() -> float:
         raw_mass = input("Enter the molar mass of the base component (in g/mol): ")
         try: #pass through validator
             return validate_number(raw_mass, "Molar mass") 
-        except ValueError as e:
+        except ValueError as e: #fail case: print error message
             print(e)
 
 def get_desired_pH() -> float:
@@ -90,7 +90,7 @@ def get_desired_pH() -> float:
         raw_pH = input("Enter the desired pH of your buffer solution: ")
         try: #pass through validator
             return validate_pH(raw_pH)
-        except ValueError as e:
+        except ValueError as e: #fail fase: print error message
             print(e)
     
 def get_desired_pKa() -> float:
@@ -113,20 +113,20 @@ def get_desired_volume() -> float:
         raw_volume = input("Enter the desired volume of your buffer solution (in mL): ")
         try: #pass through validator
             volume_ml = validate_number(raw_volume, "Volume")
-        except ValueError as e:
+        except ValueError as e: #fail case: print error message
             print(e)
             continue
         volume_l = volume_ml / 1000
-        print(f"Your desired volume is {volume_l} liters")
+        print(f"Your desired volume is {volume_l} liters") #for larger vol, liter may be more convenient
         return volume_l
     
 def get_desired_molarity() -> float:
     """Prompts for the desired molarity in M"""
-    while True:
+    while True: #intake user's input
         raw_molarity = input("Enter the desired molarity of your buffer solution (in M): ")
         try:
             molarity = validate_number(raw_molarity, "Molarity")
-        except ValueError as e:
+        except ValueError as e: #fail case: print error message
             print(e)
             continue
         print(f"Your desired molarity is {molarity} ")
@@ -142,28 +142,28 @@ def pKa_warning(value: float) -> str | None:
 
 def pKa_too_far_from_pH(desired_pH: float, pKa: float) -> str | None:
     """Issues a warning if the desired pH is too far from the pKa."""
-    if abs(desired_pH - pKa) > 2:
+    if abs(desired_pH - pKa) > 2: #pH is a logarithmic scale; differences of 2 units are significant
         return ("The desired pH is more than 2 units away from the pKa. "
                 "This may result in a less effective buffer!")
-    return None
+    return None #keep it moving (in main())
 
 #--CALCULATION FUNCTIONS--
 def calculate_total_moles(volume_l: float, molarity: float) -> float:
     """Total moles of buffer components (acid + base)."""
-    total_moles = volume_l * molarity
+    total_moles = volume_l * molarity #in chem, moles = vol * concentration
     return total_moles
 
 
 def calculate_base_fraction(desired_pH: float, pKa: float) -> float:
     """Fraction of the buffer present as the base (A-)."""
-    ratio = 10 ** (desired_pH - pKa)  #[A-]/[HA]
-    base_frac = ratio / (1 + ratio)
+    ratio = 10 ** (desired_pH - pKa)  #rearranged Henderson-Hasselbalch equation gives [A-]/[HA] ratio
+    base_frac = ratio / (1 + ratio) #gives the fraction of the buffer present as the base
     return base_frac
 
 
 def calculate_mass(fraction: float, total_moles: float, molar_mass: float) -> float:
     """Mass in grams of one component, given its fraction of the total."""
-    grams_needed = fraction * total_moles * molar_mass
+    grams_needed = fraction * total_moles * molar_mass #converts frac -> moles -> grams 
     return grams_needed
 
 def format_percentages(base_frac: float, acid_frac: float) -> str:
@@ -217,7 +217,7 @@ def main():
     molarity = get_desired_molarity()
     total_moles = calculate_total_moles(desired_volume_l, molarity)
     base_frac = calculate_base_fraction(desired_pH, pKa)
-    acid_frac = 1 - base_frac
+    acid_frac = 1 - base_frac #subtracts the base fraction from 1 to get the acid fraction
     base_grams = calculate_mass(base_frac, total_moles, base_molar_mass)
     acid_grams = calculate_mass(acid_frac, total_moles, acid_molar_mass)
     buffer_composition = format_percentages(base_frac, acid_frac)
@@ -233,4 +233,4 @@ if __name__ == "__main__": #entry point for the script
 
 #checklist: 
 #should add some print function about dibasic / monobasic
-#add a restart option
+#add a restart
