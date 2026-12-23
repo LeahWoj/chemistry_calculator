@@ -1,5 +1,5 @@
 #-----FUNCTIONS-----
-    
+
 def introduction(): 
     """Tells the user what the script calculates, what it will need, and how to enter info"""
     print("This script calculates the grams of reagents needed for a buffer solution at a " \
