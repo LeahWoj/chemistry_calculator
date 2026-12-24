@@ -1,11 +1,12 @@
 #---DEPENDENCIES---
-#import numpy as np
-#import matplotlib.pyplot
-#tkinter imported as tk in gui file
-from data.amino_acid_data import AMINO_ACID_DATA #importing values
-#from the amino_acid_data.py file to access relevant amino acid data
+#TO DO: import numpy as np, import matplotlib.pyplot as plt, import tkinter as tk in gui file
+from calculators.validators import validate_pH #import validator for pH input/validation
+from data import amino_acid_data #import the amino_acid_data module to access amino acid information
+from data.amino_acid_data import AMINO_ACID_DATA #importing values from the amino_acid_data dict
 
-#---VALIDATOR FUNCTIONS---
+
+
+#---VALIDATOR/GETTER FUNCTIONS---
 #def get_float(
     #prompt, 
     #optional=False
@@ -87,3 +88,30 @@ class AminoAcid: #class structure of the amino acid with acid-base properties an
 #)
 
 #---CORE LOGIC---
+
+def get_desired_pH() -> float: #TO DO: move to GUI, replace input with GUI element for pH selection
+    """Prompts the user to enter the pH of the buffer solution."""
+    while True:
+        raw_pH = input("Enter the pH of your buffer solution: ")
+        try: #pass through validator
+            return validate_pH(raw_pH)
+        except ValueError as e: #fail case: print error message
+            print(e)
+def get_desired_amino_acid() -> AminoAcid:
+    """Prompts user to select an amino acid"""
+    while True:
+        raw_amino_acid = input("Enter the one-letter code of the desired amino acid: ").strip().upper()
+        
+        if raw_amino_acid not in AMINO_ACID_DATA:
+            print("Invalid amino acid code. Please enter a valid one-letter code.")
+            continue
+        
+        amino_data = AMINO_ACID_DATA[raw_amino_acid] #local variable
+        return AminoAcid(
+            one_letter=raw_amino_acid,
+            **amino_data
+            ) #object creation
+
+
+    
+    
